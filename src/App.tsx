@@ -11,6 +11,7 @@ import { Services } from "./pages/Services";
 import { About, Contact, Legal, NotFound } from "./pages/Info";
 import { Account } from "./pages/Account";
 import { brand } from "./config/brand";
+import { AdminDemo } from "./pages/AdminDemo";
 function Titles() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -40,6 +41,7 @@ export default function App() {
       <CartProvider>
         <Titles />
         <Routes>
+          <Route path="admin-demo" element={<AdminDemo />} />
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="catalogo" element={<Catalog />} />
