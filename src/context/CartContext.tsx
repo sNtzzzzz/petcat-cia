@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { CartItem } from "../types";
 import { readCart, saveCart } from "../services/cartStorage";
 import { catalog } from "../services/catalog";
+import { DEMO_PRODUCTS_EVENT } from "../services/adminProducts";
 interface CartContextValue {
   items: CartItem[];
   count: number;
@@ -17,6 +18,12 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(readCart);
+  const [, refreshCatalog] = useState(0);
+  useEffect(() => {
+    const refresh = () => refreshCatalog(n => n + 1);
+    window.addEventListener(DEMO_PRODUCTS_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_PRODUCTS_EVENT, refresh);
+  }, []);
   const [toast, setToast] = useState("");
   const [undoItem, setUndoItem] = useState<CartItem | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
