@@ -1,4 +1,4 @@
-import { products } from "../data/products";
+import { getDemoProducts, isProductVisible } from "./adminProducts";
 import type { Category, Product } from "../types";
 import type { FilterKey } from "../config/filters";
 import { normalize } from "../utils/format";
@@ -12,8 +12,8 @@ export interface CatalogQuery {
 export const filterValue = (p: Product, key: FilterKey) =>
   key === "marca" ? p.brand : key === "preco" ? "" : (p.attributes[key] ?? "");
 export const catalog = {
-  all: () => [...products].sort((a, b) => a.salesRank - b.salesRank),
-  byId: (id: string) => products.find((p) => p.id === id || p.slug === id),
+  all: () => getDemoProducts().filter(isProductVisible).sort((a, b) => a.salesRank - b.salesRank),
+  byId: (id: string) => getDemoProducts().filter(isProductVisible).find((p) => p.id === id || p.slug === id),
   search: ({
     query = "",
     species = "",
@@ -21,8 +21,9 @@ export const catalog = {
     sort = "",
     filters = {},
   }: CatalogQuery = {}) => {
-    const result = products.filter(
+    const result = getDemoProducts().filter(
       (p) =>
+        isProductVisible(p) &&
         normalize(p.name + " " + p.size).includes(normalize(query)) &&
         (!species || p.species.some((s) => s === species)) &&
         (!category || p.category === category) &&
