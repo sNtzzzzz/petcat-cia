@@ -7,13 +7,15 @@ import { CatalogImage } from "../components/ProductImage";
 import { Link } from "react-router-dom";
 import { categoryConfig, speciesConfig } from "../config/catalog";
 import {
+  catalogReadFailed,
+  DEMO_PRODUCTS_KEY,
   getDemoProducts,
   resetDemoProducts,
   saveDemoProducts,
 } from "../services/adminProducts";
 import type { EditableProduct } from "../services/adminProducts";
 import type { Category, Species } from "../types";
-import { money } from "../utils/format";
+import { normalize, money } from "../utils/format";
 import "./admin-demo.css";
 
 const empty = (): EditableProduct => ({
@@ -74,9 +76,33 @@ function toForm(p: EditableProduct): Form {
 export function AdminDemo() {
   const [accepted, setAccepted] = useState(false);
   const [items, setItems] = useState<EditableProduct[]>(getDemoProducts);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<EditableProduct>();
+  const selected = chosen?.id;
+  const [loading, setLoading] = useState(false);
+  const uploadVersion = useRef(0);
+  const [conflict, setConflict] = useState(false);
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key !== DEMO_PRODUCTS_KEY && event.key !== null) return;
+      const current = getDemoProducts();
+      setItems(current);
+      if (
+        chosen &&
+        JSON.stringify(current.find((p) => p.id === chosen.id)) !==
+          JSON.stringify(chosen)
+      ) {
+        setConflict(true);
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [chosen]);
   const [form, setForm] = useState<Form>(() => toForm(empty()));
+  const noticeRef = useRef<HTMLParagraphElement>(null);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (notice) noticeRef.current?.scrollIntoView({ block: "nearest" });
+  }, [notice]);
   const [saved, setSaved] = useState<"hidden" | "visible" | "leaving">(
     "hidden",
   );
@@ -95,12 +121,9 @@ export function AdminDemo() {
   );
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("todos");
-  const chosen = selected ? items.find((p) => p.id === selected) : undefined;
   const filtered = items.filter(
     (p) =>
-      p.name
-        .toLocaleLowerCase("pt-BR")
-        .includes(search.toLocaleLowerCase("pt-BR")) &&
+      normalize(p.name + " " + p.brand).includes(normalize(search)) &&
       (filter === "todos" ||
         (filter === "ativos"
           ? p.available !== false && p.stock !== 0
@@ -114,27 +137,42 @@ export function AdminDemo() {
   const hidden = items.filter((p) => p.available === false).length;
   const outOfStock = items.filter((p) => p.stock === 0).length;
   function persist(next: EditableProduct[], success: string) {
+    if (conflict || items !== getDemoProducts()) {
+      setNotice(
+        "Catálogo alterado ou ilegível. Reabra o painel antes de salvar.",
+      );
+      return false;
+    }
     if (!saveDemoProducts(next)) {
       setNotice(
         "Não foi possível gravar. O navegador pode ter atingido o limite de armazenamento.",
       );
       return false;
     }
-    setItems(next);
+    setItems(getDemoProducts());
     setNotice(success);
     return true;
   }
-  function choose(p?: EditableProduct) {
+  function choose(p?: EditableProduct, confirmed = false) {
+    if (
+      !confirmed &&
+      (loading ||
+        JSON.stringify(form) !== JSON.stringify(toForm(chosen ?? empty()))) &&
+      !window.confirm("Descartar as alterações não salvas?")
+    )
+      return;
+    setConflict(false);
+    hideSaved();
+    uploadVersion.current++;
+    setLoading(false);
     if (fileInput.current) fileInput.current.value = "";
-    setSelected(p?.id ?? null);
+    setChosen(p);
     setForm(toForm(p ?? empty()));
     setNotice("");
-    if (window.matchMedia("(max-width: 900px)").matches) {
-      requestAnimationFrame(() => {
-        editor.current?.scrollIntoView({ block: "start", behavior: "instant" });
-        editorTitle.current?.focus({ preventScroll: true });
-      });
-    }
+    requestAnimationFrame(() => {
+      editor.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      editorTitle.current?.focus({ preventScroll: true });
+    });
   }
   function hideSaved() {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -143,6 +181,7 @@ export function AdminDemo() {
   }
   function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading || conflict) return;
     hideSaved();
     const price = form.price.trim();
     const cents = Math.round(Number(price.replace(",", ".")) * 100);
@@ -166,8 +205,8 @@ export function AdminDemo() {
     if (
       !imageUrl ||
       !(
-        imageUrl.startsWith(import.meta.env.BASE_URL) ||
-        /^https:\/\//i.test(imageUrl) ||
+        imageUrl.startsWith(import.meta.env.BASE_URL + "images/") ||
+        (/^https:\/\//i.test(imageUrl) && URL.canParse(imageUrl)) ||
         /^data:image\/(png|jpeg|webp);base64,/i.test(imageUrl)
       )
     ) {
@@ -182,7 +221,7 @@ export function AdminDemo() {
     const result: EditableProduct = {
       ...(chosen ?? empty()),
       id,
-      slug: id,
+      slug: chosen?.slug ?? id,
       name: form.name.trim(),
       brand: form.brand.trim() || "Marca demonstrativa",
       category: form.category,
@@ -206,7 +245,9 @@ export function AdminDemo() {
         "",
       )
     ) {
-      setSelected(id);
+      setChosen(result);
+      setForm(toForm(result));
+      if (fileInput.current) fileInput.current.value = "";
       setSaved("visible");
       if (toastTimer.current) clearTimeout(toastTimer.current);
       toastTimer.current = setTimeout(() => {
@@ -221,6 +262,10 @@ export function AdminDemo() {
   }
   async function upload(file?: File) {
     if (!file) return;
+    const version = ++uploadVersion.current;
+    setLoading(false);
+    setNotice("");
+    if (fileInput.current) fileInput.current.value = "";
     hideSaved();
     if (
       !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -230,9 +275,28 @@ export function AdminDemo() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () =>
-      setForm((s) => ({ ...s, imageSrc: String(reader.result) }));
-    reader.onerror = () => setNotice("Erro ao carregar a imagem.");
+    setLoading(true);
+    const fail = () => {
+      if (uploadVersion.current !== version) return;
+      setLoading(false);
+      setNotice("Imagem inválida. A imagem anterior foi mantida.");
+    };
+    reader.onload = async () => {
+      const src = String(reader.result);
+      const img = new Image();
+      img.src = src;
+      try {
+        await img.decode();
+      } catch {
+        fail();
+        return;
+      }
+      if (uploadVersion.current !== version) return;
+      setForm((s) => ({ ...s, imageSrc: src }));
+      setLoading(false);
+      setNotice("");
+    };
+    reader.onerror = fail;
     reader.readAsDataURL(file);
   }
   function toggleSpecies(species: Species) {
@@ -321,6 +385,12 @@ export function AdminDemo() {
         dados ou sincronização entre dispositivos. Alterações locais não afetam
         o site publicado.
       </div>
+      {catalogReadFailed() && (
+        <p role="alert" className="admin-warning">
+          Não foi possível ler o catálogo local. Exibindo exemplos sem permitir
+          gravação. Confira o armazenamento antes de restaurar o catálogo.
+        </p>
+      )}
       <section className="admin-stats" aria-label="Resumo">
         <article>
           <span>Produtos cadastrados</span>
@@ -351,7 +421,8 @@ export function AdminDemo() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar pelo nome"
+                type="search"
+                placeholder="Nome ou marca"
               />
             </label>
             <label>
@@ -374,6 +445,7 @@ export function AdminDemo() {
                 className={
                   "admin-product " + (selected === p.id ? "selected" : "")
                 }
+                aria-pressed={selected === p.id}
                 onClick={() => choose(p)}
               >
                 <span className="admin-product-thumb" aria-hidden="true">
@@ -387,7 +459,11 @@ export function AdminDemo() {
                 </span>
                 <span className="admin-badges">
                   <em className={p.available === false ? "is-hidden" : ""}>
-                    {p.available === false ? "Oculto" : "Visível"}
+                    {p.available === false
+                      ? "Oculto"
+                      : p.stock === 0
+                        ? "Fora da loja"
+                        : "Visível"}
                   </em>
                   {p.stock === 0 && <em className="is-empty">Sem estoque</em>}
                 </span>
@@ -405,9 +481,12 @@ export function AdminDemo() {
                   "Descartar TODAS as mudanças locais e restaurar os produtos fictícios?",
                 )
               ) {
-                resetDemoProducts();
+                if (!resetDemoProducts()) {
+                  setNotice("Não foi possível restaurar o catálogo.");
+                  return;
+                }
                 setItems(getDemoProducts());
-                choose();
+                choose(undefined, true);
                 setNotice("Catálogo demonstrativo restaurado.");
               }
             }}
@@ -433,7 +512,22 @@ export function AdminDemo() {
             />
             <span>{chosen ? "ID: " + chosen.id : "Novo cadastro"}</span>
           </div>
+          {conflict && (
+            <p role="alert" className="admin-warning">
+              Este produto mudou em outra aba. O rascunho foi preservado.
+              Selecione o produto novamente ou abra um novo cadastro para
+              continuar.
+            </p>
+          )}
           <form onSubmit={save}>
+            {form.available &&
+              form.stock.trim() &&
+              Number(form.stock) === 0 && (
+                <p role="status">
+                  Com estoque zero, o produto fica fora da loja mesmo com a
+                  visibilidade ativada.
+                </p>
+              )}
             <div className="admin-fields">
               <label className="wide">
                 Nome do produto
@@ -541,6 +635,7 @@ export function AdminDemo() {
                       ? "Imagem local selecionada. Digite uma URL para substituir."
                       : "https://…"
                   }
+                  disabled={loading}
                   value={form.imageSrc.startsWith("data:") ? "" : form.imageSrc}
                   onChange={(e) =>
                     setForm((s) => ({ ...s, imageSrc: e.target.value }))
@@ -556,7 +651,11 @@ export function AdminDemo() {
                   onChange={(e) => void upload(e.target.files?.[0])}
                 />
               </label>
-              {form.imageSrc && (
+              {(form.imageSrc.startsWith(
+                import.meta.env.BASE_URL + "images/",
+              ) ||
+                form.imageSrc.startsWith("data:image/") ||
+                /^https:\/\//i.test(form.imageSrc)) && (
                 <div className="admin-image-preview wide">
                   <CatalogImage
                     image={
@@ -570,17 +669,24 @@ export function AdminDemo() {
               )}
             </div>
             <div className="admin-actions admin-editor-actions">
-              <button type="submit" className="admin-save">
-                Salvar alterações
+              <button
+                disabled={loading || conflict || catalogReadFailed()}
+                type="submit"
+                className="admin-save"
+              >
+                {loading ? "Verificando imagem…" : "Salvar alterações"}
               </button>
               {chosen && (
                 <button
                   type="button"
+                  disabled={conflict || catalogReadFailed()}
                   className="admin-danger"
                   onClick={() => {
                     if (
                       window.confirm(
-                        "Excluir este produto somente do catálogo local?",
+                        "Excluir “" +
+                          chosen.name +
+                          "” do catálogo local e do carrinho?",
                       )
                     ) {
                       if (
@@ -589,7 +695,7 @@ export function AdminDemo() {
                           "",
                         )
                       ) {
-                        choose();
+                        choose(undefined, true);
                         setNotice("Produto excluído da demonstração.");
                       }
                     }
@@ -600,7 +706,7 @@ export function AdminDemo() {
               )}
             </div>
             {notice && (
-              <p role="alert" className="admin-notice">
+              <p ref={noticeRef} role="alert" className="admin-notice">
                 {notice}
               </p>
             )}

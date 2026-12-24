@@ -119,3 +119,11 @@ Máscaras do editor preservadas fora do site, sem referência em runtime.Prompt 
 - Adição do shampoo pelo detalhe, imagem no carrinho e resumo do checkout testados após a troca. Typecheck e build passaram. `git diff` confirmou que todos os rasters originais e o favicon permanecem sem alteração.
 
 Limites: a identidade RGB opaca foi verificada integralmente por comparação automática; os microcontornos semitransparentes foram inspecionados visualmente, sem conferência manual de cada pixel. Fotos oficiais ainda devem substituir os produtos ilustrativos. Aparelho físico e navegadores além do Edge não testados. Nada enviado ao GitHub ou hospedagem.
+
+## Regressão do catálogo e do painel local
+
+Para repetir em um checkout de teste com Node e Edge instalados, execute `npm ci`, `npm install --no-save --package-lock=false playwright-core@1.66.1`, `npm run typecheck`, `npm run build` e `npm run preview`. Em outro terminal, execute `node scripts/review.mjs`. O argumento opcional é a URL local do preview com o caminho da aplicação e a barra final. Para Chrome instalado, use a variável de ambiente `BROWSER_CHANNEL=chrome`.
+
+O teste cria um contexto isolado e usa dados fictícios. Cobre cadastro, edição, exclusão, imagens, conflito de rascunho, armazenamento ilegível ou cheio, busca, filtros, salto por teclado, estoque, sincronização entre abas, desfazer, entrega e retirada. A finalização deve permanecer bloqueada.
+
+O catálogo e o carrinho continuam locais por navegador e origem. A sincronização entre abas não garante gravações simultâneas atômicas. A restauração descarta as alterações locais. Não use dados pessoais. Antes de operar, são necessários autenticação, autorização e validação no servidor, persistência de catálogo e imagens, estoque transacional e regras aprovadas para entrega, retirada e pagamento.

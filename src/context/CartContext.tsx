@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { CartItem } from "../types";
-import { readCart, saveCart } from "../services/cartStorage";
+import { CART_KEY, readCart, saveCart } from "../services/cartStorage";
 import { catalog } from "../services/catalog";
 import {
+  catalogReadFailed,
   DEMO_PRODUCTS_EVENT,
   DEMO_PRODUCTS_KEY,
   productLimit,
@@ -34,6 +35,7 @@ function reconcile(items: CartItem[]) {
 }
 export function CartProvider({ children }: { children: ReactNode }) {
   const [storedItems, setItems] = useState<CartItem[]>(readCart);
+  const persisted = useRef(JSON.stringify(storedItems));
   const [revision, refresh] = useState(0);
   const [toast, setToast] = useState("");
   const [adjustment, setAdjustment] = useState("");
@@ -45,6 +47,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const update = () => refresh((n) => n + 1);
     const external = (e: StorageEvent) => {
+      if (e.key === CART_KEY || e.key === null) {
+        const incoming = readCart();
+        persisted.current = JSON.stringify(incoming);
+        setItems(incoming);
+        setUndoItem(null);
+        setToast("");
+        setAdjustment("");
+      }
       if (e.key === DEMO_PRODUCTS_KEY || e.key === null) update();
     };
     window.addEventListener(DEMO_PRODUCTS_EVENT, update);
@@ -56,6 +66,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     const next = reconcile(storedItems);
+    if (catalogReadFailed()) {
+      setStorageFailed(true);
+      return;
+    }
     if (JSON.stringify(next) !== JSON.stringify(storedItems)) {
       setItems(next);
       setAdjustment(
@@ -63,7 +77,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       );
       setUndoItem(null);
     }
-    setStorageFailed(!saveCart(next));
+    // Avoid echoing a synchronized cart back to the other tabs.
+    const value = JSON.stringify(next);
+    if (value !== persisted.current) {
+      const ok = saveCart(next);
+      if (ok) persisted.current = value;
+      setStorageFailed(!ok);
+    } else setStorageFailed(false);
   }, [storedItems, revision, serialized]);
   useEffect(
     () => () => {
@@ -72,6 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
   function notify(message: string, removed: CartItem | null = null) {
+    setAdjustment("");
     setToast(message);
     setUndoItem(removed);
     if (timeout.current) clearTimeout(timeout.current);

@@ -43,11 +43,18 @@ export function Layout() {
   }, [location.search]);
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
         Pular para o conteúdo
       </a>
       <LoadingScreen />
-      <div className="announcement">
+      <div className="announcement" role="region" aria-label="Aviso da loja">
         <span className="demo-pill">
           Loja demonstrativa · sem compras reais
         </span>
@@ -98,23 +105,20 @@ export function Layout() {
             href={contact.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Abrir WhatsApp, contato provisório a confirmar"
           >
             <MessageCircle size={23} aria-hidden="true" />
             <span>
               Fale com a loja<strong>WhatsApp provisório</strong>
             </span>
           </a>
-          <Link
-            className="cart-link"
-            to="/carrinho"
-            aria-label={
-              "Carrinho com " + count + (count === 1 ? " item" : " itens")
-            }
-          >
+          <Link className="cart-link" to="/carrinho">
             <ShoppingBag size={25} aria-hidden="true" />
+            <span className="cart-label" aria-hidden="true">
+              Carrinho
+            </span>
+            <span className="sr-only">Carrinho </span>
             <span className="cart-count">{count}</span>
-            <span className="cart-label">Carrinho</span>
+            <span className="sr-only">{count === 1 ? " item" : " itens"}</span>
           </Link>
           <button
             className="menu-toggle icon-button"

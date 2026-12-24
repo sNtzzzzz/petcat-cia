@@ -1,6 +1,7 @@
 import { getDemoProducts, isProductVisible } from "./adminProducts";
 import type { Category, Product } from "../types";
 import type { FilterKey } from "../config/filters";
+import { speciesName } from "../config/catalog";
 import { normalize } from "../utils/format";
 export interface CatalogQuery {
   query?: string;
@@ -12,8 +13,14 @@ export interface CatalogQuery {
 export const filterValue = (p: Product, key: FilterKey) =>
   key === "marca" ? p.brand : key === "preco" ? "" : (p.attributes[key] ?? "");
 export const catalog = {
-  all: () => getDemoProducts().filter(isProductVisible).sort((a, b) => a.salesRank - b.salesRank),
-  byId: (id: string) => getDemoProducts().filter(isProductVisible).find((p) => p.id === id || p.slug === id),
+  all: () =>
+    getDemoProducts()
+      .filter(isProductVisible)
+      .sort((a, b) => a.salesRank - b.salesRank),
+  byId: (id: string) =>
+    getDemoProducts().find(
+      (p) => isProductVisible(p) && (p.id === id || p.slug === id),
+    ),
   search: ({
     query = "",
     species = "",
@@ -21,10 +28,26 @@ export const catalog = {
     sort = "",
     filters = {},
   }: CatalogQuery = {}) => {
+    const terms = normalize(query)
+      .split(/\s+/)
+      .filter((word) => word && word !== "para" && word !== "de");
+    function matches(p: Product) {
+      if (!terms.length) return true;
+      const text = normalize(
+        [
+          p.name,
+          p.brand,
+          p.category,
+          p.size,
+          ...p.species.map(speciesName),
+        ].join(" "),
+      );
+      return terms.every((term) => text.includes(term));
+    }
     const result = getDemoProducts().filter(
       (p) =>
         isProductVisible(p) &&
-        normalize(p.name + " " + p.size).includes(normalize(query)) &&
+        matches(p) &&
         (!species || p.species.some((s) => s === species)) &&
         (!category || p.category === category) &&
         Object.entries(filters).every(([key, value]) => {

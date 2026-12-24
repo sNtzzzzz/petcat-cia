@@ -22,6 +22,8 @@ const categoryImages = [
 export function Home() {
   useCatalogUpdates();
   const [otherSpecies, setOtherSpecies] = useState<Species>("passaros");
+  const popular = catalog.all().slice(0, 4);
+  const others = catalog.search({ species: otherSpecies }).slice(0, 4);
   return (
     <>
       <Hero />
@@ -45,12 +47,11 @@ export function Home() {
           </Link>
         </div>
         <div className="product-grid">
-          {catalog
-            .all()
-            .slice(0, 4)
-            .map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+          {popular.length === 0 ? (
+            <p>Nenhum produto disponível no momento.</p>
+          ) : (
+            popular.map((p) => <ProductCard key={p.id} product={p} />)
+          )}
         </div>
       </section>
       <section className="container section" aria-labelledby="categories-title">
@@ -83,6 +84,8 @@ export function Home() {
       {(["gatos", "cachorros"] as const).map((s) => {
         const config = speciesConfig.find((item) => item.id === s)!;
         const Icon = speciesIcons[s];
+        const products = catalog.search({ species: s }).slice(0, 4);
+        if (!products.length) return null;
         return (
           <section key={s} className={"species-home-section species-" + s}>
             <div className="container section">
@@ -101,12 +104,9 @@ export function Home() {
                 </Link>
               </div>
               <div className="product-grid">
-                {catalog
-                  .search({ species: s })
-                  .slice(0, 4)
-                  .map((p) => (
-                    <ProductCard product={p} key={p.id} />
-                  ))}
+                {products.map((p) => (
+                  <ProductCard product={p} key={p.id} />
+                ))}
               </div>
             </div>
           </section>
@@ -145,12 +145,11 @@ export function Home() {
           </Link>
         </div>
         <div className="product-grid">
-          {catalog
-            .search({ species: otherSpecies })
-            .slice(0, 4)
-            .map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+          {others.length === 0 ? (
+            <p role="status">Nenhum produto disponível para esta espécie.</p>
+          ) : (
+            others.map((p) => <ProductCard key={p.id} product={p} />)
+          )}
         </div>
       </section>
       <section className="container section" aria-labelledby="brands-title">

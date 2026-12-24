@@ -1,8 +1,8 @@
 import type { CartItem } from "../types";
-const KEY = "pet-cat-cia:cart:v1";
+export const CART_KEY = "pet-cat-cia:cart:v1";
 export function readCart(): CartItem[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const raw: unknown = JSON.parse(localStorage.getItem(CART_KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
     const merged = new Map<string, number>();
     for (const item of raw) {
@@ -27,7 +27,7 @@ export function readCart(): CartItem[] {
 }
 export function saveCart(items: CartItem[]): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(items));
+    localStorage.setItem(CART_KEY, JSON.stringify(items));
     return true;
   } catch {
     return false;

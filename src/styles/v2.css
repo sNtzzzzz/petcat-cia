@@ -1475,3 +1475,9 @@ p {
   }
 }
 
+
+/* Product names and descriptions can be entered in the local editor. */
+.product-info, .detail-info, .cart-items, .checkout-layout, .breadcrumb, .product-grid {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

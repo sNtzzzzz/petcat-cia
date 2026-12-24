@@ -8,7 +8,6 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import {
   categoryConfig,
   categoryName,
-  categorySlug,
   listingUrl,
   speciesConfig,
   speciesName,
@@ -39,7 +38,12 @@ export function Catalog() {
           .sort()
           .map((value) => ({ value, label: value }));
   const filters = Object.fromEntries(
-    filterKeys.map((key) => [key, params.get(key) ?? ""]),
+    filterKeys.map((key) => [
+      key,
+      options(key).some((o) => o.value === params.get(key))
+        ? params.get(key)
+        : "",
+    ]),
   );
   const results = catalog.search({ query, species, category, sort, filters });
   function change(key: string, value: string) {
@@ -48,6 +52,13 @@ export function Catalog() {
     else next.delete(key);
     setParams(next, { replace: true });
   }
+  function selection(nextSpecies: string, nextCategory?: string) {
+    const [path, search] = listingUrl(nextSpecies, nextCategory).split("?");
+    const next = new URLSearchParams(search);
+    if (query) next.set("q", query);
+    if (sort) next.set("ordem", sort);
+    return path + (next.size ? "?" + next : "");
+  }
   const title = category
     ? category +
       " para " +
@@ -55,10 +66,7 @@ export function Catalog() {
     : species
       ? "Tudo para " + speciesName(species)?.toLocaleLowerCase("pt-BR")
       : "Produtos para seu pet";
-  if (
-    (route.species && !speciesName(route.species)) ||
-    (route.category && !category)
-  )
+  if ((species && !speciesName(species)) || (categoryKey && !category))
     return (
       <div className="container page empty-state">
         <h1>Seleção não encontrada</h1>
@@ -107,9 +115,7 @@ export function Catalog() {
             <select
               id="species-filter"
               value={species}
-              onChange={(e) =>
-                navigate(listingUrl(e.target.value, categoryKey))
-              }
+              onChange={(e) => navigate(selection(e.target.value, categoryKey))}
             >
               <option value="">Todas as espécies</option>
               {speciesConfig.map((s) => (
@@ -123,7 +129,7 @@ export function Catalog() {
           <div className="filter-list">
             <Link
               className={!category ? "selected" : ""}
-              to={listingUrl(species)}
+              to={selection(species)}
             >
               Todos os produtos
             </Link>
@@ -131,7 +137,7 @@ export function Catalog() {
               <Link
                 key={c.slug}
                 className={category === c.name ? "selected" : ""}
-                to={listingUrl(species, c.slug)}
+                to={selection(species, c.slug)}
               >
                 {c.name}
                 <span>
@@ -148,7 +154,7 @@ export function Catalog() {
                   <label htmlFor={"filter-" + key}>{filterLabels[key]}</label>
                   <select
                     id={"filter-" + key}
-                    value={params.get(key) ?? ""}
+                    value={filters[key] ?? ""}
                     onChange={(e) => change(key, e.target.value)}
                   >
                     <option value="">Todas as opções</option>
@@ -164,11 +170,7 @@ export function Catalog() {
           <button
             className="text-link"
             onClick={() => {
-              const next = new URLSearchParams();
-              if (!route.species && species) next.set("especie", species);
-              if (!route.category && category)
-                next.set("categoria", categorySlug(category));
-              setParams(next);
+              navigate("/catalogo");
             }}
           >
             Limpar filtros

@@ -14,7 +14,7 @@ export function Product() {
   const { id } = useParams();
   const p = catalog.byId(id ?? "");
   const [quantity, setQuantity] = useState(1);
-  const { add } = useCart();
+  const { add, items } = useCart();
   useEffect(() => setQuantity(1), [id]);
   if (!p)
     return (
@@ -26,6 +26,13 @@ export function Product() {
         </Link>
       </div>
     );
+  const related = catalog
+    .all()
+    .filter((item) => item.id !== p.id)
+    .slice(0, 4);
+  const remaining =
+    productLimit(p) - (items.find((i) => i.productId === p.id)?.quantity ?? 0);
+  const amount = Math.min(quantity, Math.max(1, remaining));
   return (
     <div className="container page">
       <div className="breadcrumb">
@@ -66,16 +73,22 @@ export function Product() {
           <strong className="detail-price">{money(p.priceCents)}</strong>
           <span className="muted">Preço demonstrativo · sem cobrança</span>
           <div className="detail-actions">
-            <Quantity
-              name={p.name}
-              value={Math.min(quantity, productLimit(p))}
-              max={productLimit(p)}
-              onChange={setQuantity}
-            />
-            <button className="button" onClick={() => add(p.id, quantity)}>
-              <ShoppingBag size={19} aria-hidden="true" />
-              Adicionar ao carrinho
-            </button>
+            {remaining > 0 ? (
+              <>
+                <Quantity
+                  name={p.name}
+                  value={amount}
+                  max={remaining}
+                  onChange={setQuantity}
+                />
+                <button className="button" onClick={() => add(p.id, amount)}>
+                  <ShoppingBag size={19} aria-hidden="true" />
+                  Adicionar ao carrinho
+                </button>
+              </>
+            ) : (
+              <p role="status">Quantidade máxima já no carrinho.</p>
+            )}
           </div>
           <div className="notice">
             <Info size={20} aria-hidden="true" />
@@ -89,23 +102,21 @@ export function Product() {
           </Link>
         </div>
       </div>
-      <section className="section">
-        <div className="section-heading">
-          <h2>Mais itens para conhecer</h2>
-          <Link to="/catalogo" className="text-link">
-            Ver catálogo
-          </Link>
-        </div>
-        <div className="product-grid">
-          {catalog
-            .all()
-            .filter((item) => item.id !== p.id)
-            .slice(0, 4)
-            .map((item) => (
+      {related.length > 0 && (
+        <section className="section">
+          <div className="section-heading">
+            <h2>Mais itens para conhecer</h2>
+            <Link to="/catalogo" className="text-link">
+              Ver catálogo
+            </Link>
+          </div>
+          <div className="product-grid">
+            {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

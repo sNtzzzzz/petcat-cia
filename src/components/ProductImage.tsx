@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { Product, ProductImageData } from "../types";
 import { bundledImageSource } from "../services/bundledImages";
 export function CatalogImage({
@@ -9,6 +9,9 @@ export function CatalogImage({
   label: string;
 }) {
   const clip = useId();
+  const [failed, setFailed] = useState<string>();
+  if (failed === image.src)
+    return <span className="muted">Imagem indisponível</span>;
   if (!image.viewBox)
     return (
       <img
@@ -17,6 +20,9 @@ export function CatalogImage({
         width={image.width}
         height={image.height}
         loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(image.src)}
         className="product-image"
       />
     );
@@ -34,6 +40,7 @@ export function CatalogImage({
         </clipPath>
       </defs>
       <image
+        onError={() => setFailed(image.src)}
         href={bundledImageSource(image.src)}
         width={image.width}
         height={image.height}
