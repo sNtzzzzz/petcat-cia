@@ -2,11 +2,11 @@ const asset = (path: string) => import.meta.env.BASE_URL + path;
 
 export const brand = {
   name: "Pet Cat & Cia",
-  logo: asset("brand/logo-provisoria.png"),
-  logoWidth: 642,
-  logoHeight: 640,
+  logo: asset("brand/logo-header-transparente.png"),
+  logoWidth: 2172,
+  logoHeight: 724,
   // Enquadramento visual: o raster original permanece intacto.
-  logoViewBox: "65 75 510 310",
+  logoViewBox: "443 35 1290 648",
   headerLogo: asset("brand/logo-header-transparente.png"),
   headerLogoWidth: 2172,
   headerLogoHeight: 724,
@@ -16,4 +16,3 @@ export const brand = {
   hero: asset("images/hero-banho-recorte.png"),
   provisional: true,
 };
-

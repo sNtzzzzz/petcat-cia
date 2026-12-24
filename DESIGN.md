@@ -35,3 +35,27 @@ Mais vendidos demonstrativos → categorias → seleções por espécie com cate
 ## Ativos
 
 As logos foram fornecidas pelo cliente. O hero e as embalagens são imagens demonstrativas geradas para o projeto. A fonte Manrope usa a licença SIL OFL incluída em `public/fonts/OFL.txt`; os ícones Lucide usam licença ISC.
+
+## Tema claro e escuro
+
+O sistema preserva a paleta clara e oferece superfícies grafite com dourado suave no escuro. Tokens e ajustes compartilhados estão em `src/styles/theme.css`; o painel mantém suas superfícies próprias alinhadas ao tema global.
+
+`ThemeProvider` controla `html[data-theme]`. O interruptor sol/lua tem rótulo acessível, estado `aria-checked`, foco visível e preferência persistida, compartilhada entre loja e painel. Fotografias não são invertidas. A logo não tem placa: no claro exibe o raster transparente original; no escuro sua própria máscara alfa recebe a tinta dourada do tema. Mesmos traços e letras, sem redesenho ou vetorização.
+
+Visibilidade de produto muda imediatamente, sem animação. O seletor de tema mantém a transição horizontal da bolinha. Toast de sucesso entra/sai em 180 ms fora do fluxo; todas essas transições respeitam movimento reduzido.
+
+## Inventário de imagens e transparência
+
+| Recurso | Uso e tratamento |
+| --- | --- |
+| `public/images/products-alpha.png` | Cinco produtos originais, alfa de fundo; mesmas dimensões 1536×1024 e recortes. RGB dos pixels opacos copiado do original. |
+| `public/images/catalogo-extra-alpha.png` | Seis grupos originais reutilizados pelo catálogo, categorias e marcas; alfa no fundo. Mesmo canvas e RGB opaco preservado. |
+| `public/brand/logo-header-transparente.png` | Já tinha alfa. Sem alteração dos bytes. Agora usada também no carregamento e página Sobre, além de header/footer. |
+| `public/images/hero-banho-recorte.png` | Já tinha alfa; preservado no hero e serviços. Espuma branca e banheira fazem parte do objeto. |
+| `public/images/products.png`, `catalogo-extra.png` | Originais preservados. Registros locais antigos que apontam a estes arquivos recebem os novos recursos só na apresentação, sem reescrever localStorage. |
+| `public/images/hero-banho.png` | Imagem original de ambiente; preservada, sem remover fundo intencional. Não usada pela UI atual. Metadados sociais mantêm a referência original. |
+| `public/brand/logo-provisoria.png` | Material antigo preservado, fora da UI atual; a marca transparente mais recente o substitui em Sobre/carregamento. |
+| `public/favicon.svg` | Fundo marrom intencional e desenho branco do gato; preservados. Os demais SVGs de produtos/logo apenas enquadram rasters; sem retângulos de fundo a apagar. |
+| Uploads e URLs externos | Nenhuma remoção automática ou alteração. Somente os dois caminhos locais conhecidos são compatibilizados. |
+
+Cards e superfícies mantêm suas cores de interface. A transparência pertence ao asset, sem filtros, blend ou remoção global de branco. Detalhes de produção e verificação estão em `TESTES.md`.

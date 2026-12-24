@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import type { CartItem } from "../types";
 import { readCart, saveCart } from "../services/cartStorage";
 import { catalog } from "../services/catalog";
-import { DEMO_PRODUCTS_EVENT } from "../services/adminProducts";
+import {
+  DEMO_PRODUCTS_EVENT,
+  DEMO_PRODUCTS_KEY,
+  productLimit,
+} from "../services/adminProducts";
+
 interface CartContextValue {
   items: CartItem[];
   count: number;
@@ -14,23 +19,52 @@ interface CartContextValue {
   toast: string;
   undo: (() => void) | null;
   storageFailed: boolean;
+  adjustment: string;
 }
 const CartContext = createContext<CartContextValue | null>(null);
+
+// Always reconcile before rendering consumers, including the first render after reload.
+function reconcile(items: CartItem[]) {
+  return items.flatMap((item) => {
+    const p = catalog.byId(item.productId);
+    return p
+      ? [{ ...item, quantity: Math.min(item.quantity, productLimit(p)) }]
+      : [];
+  });
+}
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(readCart);
-  const [, refreshCatalog] = useState(0);
-  useEffect(() => {
-    const refresh = () => refreshCatalog(n => n + 1);
-    window.addEventListener(DEMO_PRODUCTS_EVENT, refresh);
-    return () => window.removeEventListener(DEMO_PRODUCTS_EVENT, refresh);
-  }, []);
+  const [storedItems, setItems] = useState<CartItem[]>(readCart);
+  const [revision, refresh] = useState(0);
   const [toast, setToast] = useState("");
+  const [adjustment, setAdjustment] = useState("");
   const [undoItem, setUndoItem] = useState<CartItem | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const items = reconcile(storedItems);
+  const serialized = JSON.stringify(items);
   useEffect(() => {
-    setStorageFailed(!saveCart(items));
-  }, [items]);
+    const update = () => refresh((n) => n + 1);
+    const external = (e: StorageEvent) => {
+      if (e.key === DEMO_PRODUCTS_KEY || e.key === null) update();
+    };
+    window.addEventListener(DEMO_PRODUCTS_EVENT, update);
+    window.addEventListener("storage", external);
+    return () => {
+      window.removeEventListener(DEMO_PRODUCTS_EVENT, update);
+      window.removeEventListener("storage", external);
+    };
+  }, []);
+  useEffect(() => {
+    const next = reconcile(storedItems);
+    if (JSON.stringify(next) !== JSON.stringify(storedItems)) {
+      setItems(next);
+      setAdjustment(
+        "Carrinho atualizado: itens ocultos, excluídos ou sem estoque foram removidos e quantidades ajustadas ao estoque disponível. Os demais itens foram mantidos.",
+      );
+      setUndoItem(null);
+    }
+    setStorageFailed(!saveCart(next));
+  }, [storedItems, revision, serialized]);
   useEffect(
     () => () => {
       if (timeout.current) clearTimeout(timeout.current);
@@ -50,22 +84,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   }
   function add(id: string, quantity = 1) {
-    const product = catalog.byId(id);
-    if (!product) return;
+    const p = catalog.byId(id);
+    if (!p || !Number.isInteger(quantity) || quantity < 1) return;
+    const limit = productLimit(p);
+    const current = items.find((i) => i.productId === id)?.quantity ?? 0;
+    const nextQuantity = Math.min(limit, current + quantity);
+    if (nextQuantity === current) {
+      notify("Quantidade máxima em estoque já está no carrinho.");
+      return;
+    }
     setItems((old) => {
-      const existing = old.find((i) => i.productId === id);
+      const valid = reconcile(old);
+      const existing = valid.find((i) => i.productId === id);
       return existing
-        ? old.map((i) =>
+        ? valid.map((i) =>
             i.productId === id
-              ? { ...i, quantity: Math.min(99, i.quantity + quantity) }
+              ? { ...i, quantity: Math.min(limit, i.quantity + quantity) }
               : i,
           )
-        : [
-            ...old,
-            { productId: id, quantity: Math.min(99, Math.max(1, quantity)) },
-          ];
+        : [...valid, { productId: id, quantity: Math.min(limit, quantity) }];
     });
-    notify(`${product.name} adicionado ao carrinho.`);
+    notify(
+      current + quantity > limit
+        ? "Quantidade ajustada ao estoque disponível."
+        : `${p.name} adicionado ao carrinho.`,
+    );
   }
   function remove(id: string) {
     const item = items.find((i) => i.productId === id);
@@ -73,27 +116,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
     notify("Produto removido do carrinho.", item ?? null);
   }
   function setQuantity(id: string, quantity: number) {
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
+    const p = catalog.byId(id);
+    if (!p || !Number.isInteger(quantity) || quantity < 1) return;
+    const limited = Math.min(productLimit(p), quantity);
     setItems((old) =>
-      old.map((i) => (i.productId === id ? { ...i, quantity } : i)),
+      reconcile(old).map((i) =>
+        i.productId === id ? { ...i, quantity: limited } : i,
+      ),
     );
+    if (limited < quantity)
+      notify("Quantidade ajustada ao estoque disponível.");
   }
   const undo = undoItem
     ? () => {
-        const removed = undoItem;
-        setItems((old) =>
-          old.some((i) => i.productId === removed.productId)
-            ? old.map((i) =>
-                i.productId === removed.productId
-                  ? {
-                      ...i,
-                      quantity: Math.min(99, i.quantity + removed.quantity),
-                    }
-                  : i,
-              )
-            : [...old, removed],
-        );
-        notify("Produto restaurado no carrinho.");
+        if (!catalog.byId(undoItem.productId)) {
+          notify("Este produto não está mais disponível.");
+          return;
+        }
+        add(undoItem.productId, undoItem.quantity);
       }
     : null;
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -113,6 +153,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         toast,
         undo,
         storageFailed,
+        adjustment,
       }}
     >
       {children}

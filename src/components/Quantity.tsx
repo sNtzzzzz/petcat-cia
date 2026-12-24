@@ -3,10 +3,12 @@ export function Quantity({
   value,
   onChange,
   name,
+  max = 99,
 }: {
   value: number;
   onChange: (n: number) => void;
   name: string;
+  max?: number;
 }) {
   return (
     <div className="quantity" role="group" aria-label={`Quantidade de ${name}`}>
@@ -24,7 +26,7 @@ export function Quantity({
       <button
         type="button"
         aria-label={`Aumentar quantidade de ${name}`}
-        disabled={value >= 99}
+        disabled={value >= max}
         onClick={() => onChange(value + 1)}
       >
         <Plus size={16} aria-hidden="true" />

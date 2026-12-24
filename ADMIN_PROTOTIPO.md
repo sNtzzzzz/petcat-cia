@@ -1,6 +1,6 @@
 # Painel administrativo local — protótipo
 
-Branch: `feature/admin-local-prototype`
+Base: `feature/admin-local-prototype`. Revisão local: `fix/admin-usability-cart-review`.
 
 ## Acesso
 
@@ -16,6 +16,22 @@ Executar `npm install` e `npm run dev`. Abrir `/#/admin-demo`.
 - Catálogo e carrinho consultam os produtos locais quando acessados no mesmo navegador.
 - Imagens aceitam URL HTTPS ou arquivo JPG/PNG/WebP até 500 KB. Arquivos locais viram data URLs e podem esgotar o limite de espaço do navegador.
 - Limpar os dados do navegador apaga as alterações.
+
+## Revisão de usabilidade e carrinho
+
+- Salvar exibe confirmação verde no topo durante 3,5 segundos; erros continuam no formulário. Excluir exige confirmação.
+- Visibilidade é um interruptor no cabeçalho do editor, antes do ID. Só é aplicada ao salvar.
+- Tema claro/escuro é compartilhado entre loja e painel, inclusive no aviso inicial do painel. O interruptor fica no cabeçalho público (fora do menu mobile) e no topo do painel. Preferência em `petcat.theme`; a preferência antiga do painel é migrada automaticamente. O padrão continua claro.
+- Disponíveis = visíveis com estoque; Ocultos = visibilidade desligada; Sem estoque = estoque zero, inclusive ocultos. Os grupos podem se sobrepor.
+- Produtos antigos sem estoque definido conservam o limite demonstrativo de 99 unidades; cadastros novos começam em 1. Não representam estoque real.
+- O carrinho reconcilia indisponibilidade e queda de estoque antes de renderizar, preserva itens válidos e informa o ajuste. Quantidades têm limite de estoque e teto de 99.
+- Alterações do catálogo propagam para abas abertas no mesmo navegador/origem. Não há sincronização entre dispositivos, contas ou navegadores.
+- No celular, selecionar um produto ou iniciar cadastro rola e leva o foco ao editor.
+- Imagens têm prévia; editar produtos existentes preserva o recorte da imagem original.
+- Visibilidade muda imediatamente, sem transições ou deslocamento vertical. O seletor de tema conserva sua animação.
+- O toast de sucesso entra e sai em 180 ms, fora do fluxo do layout. Com movimento reduzido, aparece e desaparece sem animação. Falhas continuam com aviso de erro.
+
+Resultados, reprodução e limitações da revisão: `TESTES.md`.
 
 ## Segurança — etapa obrigatória antes de publicar
 

@@ -1,5 +1,4 @@
 import type { CartItem } from "../types";
-import { catalog } from "./catalog";
 const KEY = "pet-cat-cia:cart:v1";
 export function readCart(): CartItem[] {
   try {
@@ -10,7 +9,6 @@ export function readCart(): CartItem[] {
       if (
         item &&
         typeof item.productId === "string" &&
-        catalog.byId(item.productId) &&
         Number.isInteger(item.quantity) &&
         item.quantity > 0
       )

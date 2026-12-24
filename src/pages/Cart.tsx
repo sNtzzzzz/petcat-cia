@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import { ShoppingBag, Trash2, ShieldCheck } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { catalog } from "../services/catalog";
+import { productLimit } from "../services/adminProducts";
 import { money } from "../utils/format";
 import { Quantity } from "../components/Quantity";
 import { ProductImage } from "../components/ProductImage";
 export function Cart() {
-  const { items, subtotal, count, setQuantity, remove } = useCart();
+  const { items, subtotal, count, setQuantity, remove, adjustment } = useCart();
   return (
     <div className="container page">
       <div className="breadcrumb">
@@ -22,6 +23,11 @@ export function Cart() {
           a demonstração.
         </p>
       </div>
+      {adjustment && (
+        <p className="notice" role="status">
+          {adjustment}
+        </p>
+      )}
       {!items.length ? (
         <div className="empty-state">
           <ShoppingBag size={48} aria-hidden="true" />
@@ -35,7 +41,8 @@ export function Cart() {
         <div className="checkout-layout">
           <section aria-label="Produtos do carrinho" className="cart-items">
             {items.map((item) => {
-              const p = catalog.byId(item.productId)!;
+              const p = catalog.byId(item.productId);
+              if (!p) return null;
               return (
                 <article className="cart-item" key={p.id}>
                   <Link
@@ -65,6 +72,7 @@ export function Cart() {
                   <Quantity
                     name={p.name}
                     value={item.quantity}
+                    max={productLimit(p)}
                     onChange={(value) => setQuantity(p.id, value)}
                   />
                   <strong className="line-total">

@@ -7,12 +7,13 @@ import { deliveryConfig } from "../config/delivery";
 import { money } from "../utils/format";
 import type { Fulfillment } from "../types";
 export function Checkout() {
-  const { items, subtotal, count } = useCart();
+  const { items, subtotal, count, adjustment } = useCart();
   const [mode, setMode] = useState<Fulfillment>("pickup");
   if (!items.length)
     return (
       <div className="container page empty-state">
         <h1>Seu carrinho está vazio</h1>
+        {adjustment && <p role="status">{adjustment}</p>}
         <p>Adicione um produto antes de conhecer a finalização.</p>
         <Link className="button" to="/catalogo">
           Ver produtos
@@ -33,6 +34,11 @@ export function Checkout() {
       </div>
       <div className="checkout-layout">
         <div>
+          {adjustment && (
+            <p className="notice" role="status">
+              {adjustment}
+            </p>
+          )}
           <fieldset className="fulfillment">
             <legend>Entrega ou retirada</legend>
             <label className={mode === "pickup" ? "selected" : ""}>
@@ -101,16 +107,17 @@ export function Checkout() {
         <aside className="order-summary">
           <h2>Resumo da simulação</h2>
           <div className="summary-products">
-            {items.map((i) => (
-              <div key={i.productId}>
-                <span>
-                  {i.quantity}× {catalog.byId(i.productId)!.name}
-                </span>
-                <strong>
-                  {money(catalog.byId(i.productId)!.priceCents * i.quantity)}
-                </strong>
-              </div>
-            ))}
+            {items.map((i) => {
+              const p = catalog.byId(i.productId);
+              return p ? (
+                <div key={i.productId}>
+                  <span>
+                    {i.quantity}× {p.name}
+                  </span>
+                  <strong>{money(p.priceCents * i.quantity)}</strong>
+                </div>
+              ) : null;
+            })}
           </div>
           <div className="summary-row">
             <span>Quantidade total</span>

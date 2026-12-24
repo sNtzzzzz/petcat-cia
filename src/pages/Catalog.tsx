@@ -17,7 +17,9 @@ import { categoryFilters, filterLabels, priceOptions } from "../config/filters";
 import type { FilterKey } from "../config/filters";
 import { catalog, filterValue } from "../services/catalog";
 import { ProductCard } from "../components/ProductCard";
+import { useCatalogUpdates } from "../hooks/useCatalogUpdates";
 export function Catalog() {
+  useCatalogUpdates();
   const route = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();

@@ -30,6 +30,7 @@ function Titles() {
       "/contato": "Contato",
       "/legal": "Informações provisórias",
       "/conta": "Login e cadastro demonstrativos",
+      "/admin-demo": "Painel local demonstrativo",
     };
     document.title = `${names[pathname] ?? "Produtos e informações"} | Pet Cat & Cia`;
   }, [pathname]);

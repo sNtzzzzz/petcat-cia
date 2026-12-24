@@ -7,6 +7,10 @@ const KEY = "petcat.admin-demo.products.v1";
 const EVENT = "petcat-demo-products-changed";
 export type EditableProduct = Product & { available?: boolean; stock?: number };
 export const DEMO_PRODUCTS_EVENT = EVENT;
+export const DEMO_PRODUCTS_KEY = KEY;
+export function productLimit(p: EditableProduct): number {
+  return Math.max(0, Math.min(99, Math.floor(p.stock ?? 99)));
+}
 
 export function getDemoProducts(): EditableProduct[] {
   try {
@@ -15,13 +19,19 @@ export function getDemoProducts(): EditableProduct[] {
     const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) return [...seedProducts];
     // Carregamos somente registros com os campos essenciais válidos.
-    return parsed.filter((p): p is EditableProduct =>
-      p !== null && typeof p === "object" &&
-      typeof p.id === "string" && typeof p.name === "string" &&
-      typeof p.priceCents === "number" && Number.isFinite(p.priceCents) &&
-      typeof p.category === "string" && Array.isArray(p.species) &&
-      typeof p.image === "object" && p.image !== null &&
-      typeof p.image.src === "string"
+    return parsed.filter(
+      (p): p is EditableProduct =>
+        p !== null &&
+        typeof p === "object" &&
+        typeof p.id === "string" &&
+        typeof p.name === "string" &&
+        typeof p.priceCents === "number" &&
+        Number.isFinite(p.priceCents) &&
+        typeof p.category === "string" &&
+        Array.isArray(p.species) &&
+        typeof p.image === "object" &&
+        p.image !== null &&
+        typeof p.image.src === "string",
     );
   } catch {
     return [...seedProducts];

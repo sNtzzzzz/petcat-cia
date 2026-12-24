@@ -10,6 +10,7 @@ import { demoImages } from "../data/products";
 import { categoryConfig, speciesConfig } from "../config/catalog";
 import type { Species } from "../types";
 import { brand } from "../config/brand";
+import { useCatalogUpdates } from "../hooks/useCatalogUpdates";
 const categoryImages = [
   demoImages.food,
   demoImages.treat,
@@ -19,6 +20,7 @@ const categoryImages = [
   demoImages.bowl,
 ];
 export function Home() {
+  useCatalogUpdates();
   const [otherSpecies, setOtherSpecies] = useState<Species>("passaros");
   return (
     <>
@@ -42,8 +44,6 @@ export function Home() {
             Ver todos os produtos
           </Link>
         </div>
-        <p className="demo-note">
-        </p>
         <div className="product-grid">
           {catalog
             .all()

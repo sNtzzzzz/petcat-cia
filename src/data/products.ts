@@ -1,44 +1,44 @@
 import type { Category, Product, ProductImageData, Species } from "../types";
 const asset = (path: string) => import.meta.env.BASE_URL + path;
 const baseImage = (viewBox: string): ProductImageData => ({
-  src: asset("images/products.png"),
+  src: asset("images/products-alpha.png"),
   viewBox,
   width: 1536,
   height: 1024,
 });
 export const demoImages = {
   food: {
-    src: asset("images/catalogo-extra.png"),
+    src: asset("images/catalogo-extra-alpha.png"),
     viewBox: "0 0 512 512",
     width: 1536,
     height: 1024,
   },
   treat: {
-    src: asset("images/catalogo-extra.png"),
+    src: asset("images/catalogo-extra-alpha.png"),
     viewBox: "512 0 512 512",
     width: 1536,
     height: 1024,
   },
   toy: {
-    src: asset("images/catalogo-extra.png"),
+    src: asset("images/catalogo-extra-alpha.png"),
     viewBox: "1024 0 512 512",
     width: 1536,
     height: 1024,
   },
   bed: {
-    src: asset("images/catalogo-extra.png"),
+    src: asset("images/catalogo-extra-alpha.png"),
     viewBox: "0 512 512 512",
     width: 1536,
     height: 1024,
   },
   bowl: {
-    src: asset("images/catalogo-extra.png"),
+    src: asset("images/catalogo-extra-alpha.png"),
     viewBox: "512 512 512 512",
     width: 1536,
     height: 1024,
   },
   brush: {
-    src: asset("images/catalogo-extra.png"),
+    src: asset("images/catalogo-extra-alpha.png"),
     viewBox: "1024 512 512 512",
     width: 1536,
     height: 1024,

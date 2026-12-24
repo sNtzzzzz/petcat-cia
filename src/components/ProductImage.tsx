@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Product, ProductImageData } from "../types";
+import { bundledImageSource } from "../services/bundledImages";
 export function CatalogImage({
   image,
   label,
@@ -11,7 +12,7 @@ export function CatalogImage({
   if (!image.viewBox)
     return (
       <img
-        src={image.src}
+        src={bundledImageSource(image.src)}
         alt={label}
         width={image.width}
         height={image.height}
@@ -33,7 +34,7 @@ export function CatalogImage({
         </clipPath>
       </defs>
       <image
-        href={image.src}
+        href={bundledImageSource(image.src)}
         width={image.width}
         height={image.height}
         clipPath={"url(#" + clip + ")"}

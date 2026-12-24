@@ -22,6 +22,7 @@ import { contact } from "../config/contact";
 import { Brand } from "./Brand";
 import { SpeciesNav } from "./SpeciesNav";
 import { LoadingScreen } from "./LoadingScreen";
+import { ThemeToggle } from "./ThemeToggle";
 export function Layout() {
   const { count, toast, undo, storageFailed } = useCart();
   const [menu, setMenu] = useState(false);
@@ -84,6 +85,7 @@ export function Layout() {
               <Search size={21} aria-hidden="true" />
             </button>
           </form>
+          <ThemeToggle />
           <div className="account-access">
             <UserRound size={23} aria-hidden="true" />
             <div>

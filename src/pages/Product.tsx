@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ShoppingBag, Info } from "lucide-react";
 import { catalog } from "../services/catalog";
+import { productLimit } from "../services/adminProducts";
 import { money } from "../utils/format";
 import { useCart } from "../context/CartContext";
 import { ProductImage } from "../components/ProductImage";
 import { Quantity } from "../components/Quantity";
 import { ProductCard } from "../components/ProductCard";
+import { useCatalogUpdates } from "../hooks/useCatalogUpdates";
 export function Product() {
+  useCatalogUpdates();
   const { id } = useParams();
   const p = catalog.byId(id ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -63,7 +66,12 @@ export function Product() {
           <strong className="detail-price">{money(p.priceCents)}</strong>
           <span className="muted">Preço demonstrativo · sem cobrança</span>
           <div className="detail-actions">
-            <Quantity name={p.name} value={quantity} onChange={setQuantity} />
+            <Quantity
+              name={p.name}
+              value={Math.min(quantity, productLimit(p))}
+              max={productLimit(p)}
+              onChange={setQuantity}
+            />
             <button className="button" onClick={() => add(p.id, quantity)}>
               <ShoppingBag size={19} aria-hidden="true" />
               Adicionar ao carrinho

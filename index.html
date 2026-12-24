@@ -7,6 +7,18 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved preference before the first paint, including direct routes.
+      try {
+        const theme =
+          localStorage.getItem("petcat.theme") ??
+          localStorage.getItem("petcat.admin-theme");
+        document.documentElement.dataset.theme =
+          theme === "dark" ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <meta
       name="description"
       content="Conheça o protótipo da Pet Cat & Cia, pet shop de São Bernardo do Campo. Produtos, carrinho e agenda de demonstração."

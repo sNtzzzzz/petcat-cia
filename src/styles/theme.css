@@ -1,0 +1,289 @@
+/* Shared theme tokens. Image pixels and the existing light palette stay intact. */
+:root {
+  --paper: #fff;
+  --on-action: #fff;
+  --control-border: #958772;
+  --focus: #b46c15;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cream: #191b1a;
+  --paper: #222522;
+  --surface: #242725;
+  --soft: #2e322c;
+  --ink: #f4eee5;
+  --muted: #c3b9aa;
+  --line: #5e645a;
+  --control-border: #818678;
+  --action: #dfbf8d;
+  --action-strong: #efd4ab;
+  --on-action: #302010;
+  --gold: #d4b878;
+  --success: #b5ecc9;
+  --promo: #f0b5a4;
+  --focus: #f0be73;
+  --shadow: 0 8px 28px #0003;
+  --dog-ink: #efd0a5;
+  --dog-bg: #373025;
+  --cat-ink: #e1d1af;
+  --cat-bg: #343025;
+  --bird-ink: #cbdba5;
+  --bird-bg: #2e3626;
+  --fish-ink: #b2d7e4;
+  --fish-bg: #24343b;
+  --rabbit-ink: #ebc0b6;
+  --rabbit-bg: #3b2d29;
+  --reptile-ink: #d5d2a7;
+  --reptile-bg: #333428;
+}
+
+/* Reuse the same sun/moon and visibility controls without importing panel CSS. */
+.ui-switch.ui-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.switch-track {
+  display: block;
+  width: 50px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 30px;
+  background: #60635f;
+  transition: background 0.2s;
+}
+.ui-switch.on .switch-track {
+  background: #23754e;
+}
+.ui-switch.theme .switch-track {
+  background: #80603b;
+}
+.ui-switch.theme.on .switch-track {
+  background: #636c65;
+}
+.switch-knob {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  color: #454b46;
+  transform: translateX(0);
+  transition: transform 0.2s;
+}
+.ui-switch.on .switch-knob {
+  transform: translateX(22px);
+  color: #18653f;
+}
+.ui-switch.theme .switch-knob {
+  color: #76501b;
+}
+.ui-switch.theme.on .switch-knob {
+  color: #3a4540;
+}
+.switch-knob svg {
+  position: absolute;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.switch-on {
+  opacity: 0;
+  transform: scale(0.7);
+}
+.switch-off {
+  opacity: 1;
+  transform: scale(1);
+}
+.ui-switch.on .switch-on {
+  opacity: 1;
+  transform: scale(1);
+}
+.ui-switch.on .switch-off {
+  opacity: 0;
+  transform: scale(0.7);
+}
+/* Visibility is immediate, including the generic panel hover/press rules. */
+.ui-switch.visibility,
+.ui-switch.visibility:hover,
+.ui-switch.visibility:active {
+  transform: none;
+  filter: none;
+  transition: none;
+}
+.ui-switch.visibility * {
+  transition: none;
+}
+
+.header,
+.species-panel,
+.delivery-strip,
+.product-card,
+.product-visual,
+.detail-image,
+.quantity,
+.icon-button,
+.skip-link,
+.booking-summary,
+.slots button,
+.home-category-card > div,
+.demo-brand-card,
+.species-tabs button,
+.account-form-panel {
+  background: var(--paper);
+}
+input,
+select,
+textarea {
+  color: var(--ink);
+  background-color: var(--paper);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.field input,
+.field select {
+  border-color: var(--control-border);
+}
+.nav-wrap,
+.hero-bottom,
+.quantity,
+.fulfillment label,
+.payment-unavailable,
+.slots button,
+.bubble-control {
+  border-color: var(--line);
+}
+.button,
+.button:hover,
+.add-button:hover,
+.cart-count,
+.calendar-grid button.selected,
+.calendar-grid button.selected:hover,
+.slots button.selected {
+  color: var(--on-action);
+}
+.button.secondary {
+  color: var(--action);
+  border-color: var(--line);
+}
+.button.secondary:hover {
+  background: var(--paper);
+}
+.cart-count {
+  border-color: var(--paper);
+}
+:focus-visible {
+  outline-color: var(--focus);
+}
+.ui-switch:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+:root[data-theme="dark"] .announcement {
+  background: #111410;
+  color: var(--ink);
+}
+:root[data-theme="dark"] .demo-pill {
+  color: var(--ink);
+}
+.brand-dark-ink {
+  display: none;
+}
+:root[data-theme="dark"] .brand-original {
+  display: none;
+}
+:root[data-theme="dark"] .brand-dark-ink {
+  display: inline;
+}
+.brand-image {
+  color: var(--action);
+}
+.about-layout .about-logo {
+  background: transparent;
+  border: 0;
+  width: 100%;
+  height: auto;
+}
+:root[data-theme="dark"] .bath-hero {
+  background: #302a22;
+}
+:root[data-theme="dark"] .hero-backdrop-type {
+  color: #c4a97a;
+}
+:root[data-theme="dark"] .bubble-control {
+  background: var(--surface);
+}
+:root[data-theme="dark"] .loading-screen {
+  background: var(--cream);
+}
+:root[data-theme="dark"] .loading-track {
+  background: var(--line);
+}
+:root[data-theme="dark"] .toast {
+  background: #214733;
+  color: #b5ecc9;
+  border: 1px solid #73aa89;
+}
+:root[data-theme="dark"] .toast button {
+  color: #b5ecc9;
+}
+:root[data-theme="dark"] .storage-warning {
+  background: #393222;
+  color: #f4d49a;
+}
+:root[data-theme="dark"] .remove-button {
+  color: #efb5a4;
+}
+:root[data-theme="dark"] .remove-button:hover {
+  color: #ffcdc2;
+}
+:root[data-theme="dark"] input[type="radio"],
+:root[data-theme="dark"] input[type="checkbox"] {
+  accent-color: var(--action);
+}
+
+@media (max-width: 1150px) {
+  .header-main > .ui-switch > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  /* Keep the toggle outside the collapsed menu on every public route. */
+  .header-main > .ui-switch {
+    margin-left: auto;
+  }
+  .header-main .account-access {
+    margin-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .header-main .account-access {
+    display: none;
+  }
+  .header-main .cart-link {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch,
+  .ui-switch * {
+    transition: none !important;
+  }
+}

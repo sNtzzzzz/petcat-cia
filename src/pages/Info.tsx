@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { MapPin, MessageCircle, PawPrint } from "lucide-react";
-import { brand } from "../config/brand";
+import { BrandImage } from "../components/Brand";
 import { contact } from "../config/contact";
 export function About() {
   return (
@@ -33,13 +33,7 @@ export function About() {
             Conhecer os produtos
           </Link>
         </div>
-        <img
-          className="about-logo"
-          src={brand.logo}
-          alt="Logo provisória original da Petcat&Cia com os contatos impressos"
-          width={brand.logoWidth}
-          height={brand.logoHeight}
-        />
+        <BrandImage className="about-logo" />
       </div>
     </div>
   );
