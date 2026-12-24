@@ -8,9 +8,10 @@ import { Product } from "./pages/Product";
 import { Cart } from "./pages/Cart";
 import { Checkout } from "./pages/Checkout";
 import { Services } from "./pages/Services";
-import { About, Contact, Legal, NotFound } from "./pages/Info";
+import { About, Contact, NotFound } from "./pages/Info";
 import { Account } from "./pages/Account";
 import { brand } from "./config/brand";
+import { Legal } from "./pages/Legal";
 import { AdminDemo } from "./pages/AdminDemo";
 function Titles() {
   const { pathname } = useLocation();
@@ -28,7 +29,7 @@ function Titles() {
       "/servicos": "Serviços e agenda",
       "/sobre": "Nossa loja",
       "/contato": "Contato",
-      "/legal": "Informações provisórias",
+      "/legal": "Ajuda e políticas",
       "/conta": "Login e cadastro demonstrativos",
       "/admin-demo": "Painel local demonstrativo",
     };

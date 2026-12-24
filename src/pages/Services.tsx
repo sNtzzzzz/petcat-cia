@@ -2,7 +2,7 @@ import { Calendar } from "../components/Calendar";
 import { Link } from "react-router-dom";
 import { Bath, Scissors, Sparkles } from "lucide-react";
 import { bookingConfig } from "../config/booking";
-import { contact } from "../config/contact";
+
 export function Services() {
   return (
     <div className="container page">
@@ -14,8 +14,7 @@ export function Services() {
       <div className="page-heading">
         <span className="eyebrow">Carinho também tem seu momento</span>
         <h1>Uma pausa para cuidar</h1>
-        <p>
-        </p>
+        <p></p>
       </div>
       <div className="service-options">
         {[
@@ -57,18 +56,10 @@ export function Services() {
         <Calendar />
       ) : (
         <div className="booking-whatsapp">
-          <p>
-            Consulte os serviços e condições pelo contato provisório. Este botão
-            não agenda nem confirma um atendimento.
-          </p>
-          <a
-            className="button"
-            href={contact.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Abrir WhatsApp · provisório
-          </a>
+          <p>Agendamentos indisponíveis nesta demonstração.</p>
+          <Link className="button" to="/legal?tipo=ajuda">
+            Dúvidas frequentes
+          </Link>
         </div>
       )}
     </div>

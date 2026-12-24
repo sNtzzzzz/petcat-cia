@@ -127,3 +127,9 @@ Para repetir em um checkout de teste com Node e Edge instalados, execute `npm ci
 O teste cria um contexto isolado e usa dados fictícios. Cobre cadastro, edição, exclusão, imagens, conflito de rascunho, armazenamento ilegível ou cheio, busca, filtros, salto por teclado, estoque, sincronização entre abas, desfazer, entrega e retirada. A finalização deve permanecer bloqueada.
 
 O catálogo e o carrinho continuam locais por navegador e origem. A sincronização entre abas não garante gravações simultâneas atômicas. A restauração descarta as alterações locais. Não use dados pessoais. Antes de operar, são necessários autenticação, autorização e validação no servidor, persistência de catálogo e imagens, estoque transacional e regras aprovadas para entrega, retirada e pagamento.
+
+## Privacidade e ajuda
+
+O roteiro de regressão também testa acesso pelo rodapé, cancelamento da limpeza, remoção separada do carrinho e das preferências, preservação do catálogo, bloqueio inicial de imagens externas, permissão, revogação e ausência de referência na requisição simulada. O navegador intercepta a imagem de teste sem consultar servidor externo. O build deve incluir a CSP e o fluxo não deve disparar eventos de violação.
+
+Na revisão manual, percorra as seis opções de ajuda e políticas nos dois temas. Confira quebra de linhas, foco de teclado, controles de conta somente para leitura e ausência de atalhos para contatos não confirmados. Veja também o [checklist de lançamento](LANCAMENTO.md).

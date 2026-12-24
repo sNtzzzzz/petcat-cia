@@ -1,7 +1,7 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { MapPin, MessageCircle, PawPrint } from "lucide-react";
 import { BrandImage } from "../components/Brand";
-import { contact } from "../config/contact";
+
 export function About() {
   return (
     <div className="container page">
@@ -52,29 +52,14 @@ export function Contact() {
       <div className="contact-grid">
         <section>
           <MessageCircle size={32} aria-hidden="true" />
-          <h2>WhatsApp</h2>
-          <p>{contact.phoneDisplay}</p>
-          <span className="label">Contato a confirmar</span>
+          <h2>Atendimento</h2>
           <p>
-            <a
-              className="button"
-              href={contact.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Abrir WhatsApp · provisório
-            </a>
+            WhatsApp e Instagram aguardam confirmação. Não envie documentos,
+            senhas ou pagamentos.
           </p>
-          <p>
-            <a
-              className="text-link"
-              href={contact.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {contact.instagram} · provisório
-            </a>
-          </p>
+          <Link className="text-link" to="/legal?tipo=ajuda">
+            Dúvidas frequentes
+          </Link>
         </section>
         <section>
           <MapPin size={32} aria-hidden="true" />
@@ -86,80 +71,6 @@ export function Contact() {
           </p>
         </section>
       </div>
-      <Link className="text-link" to="/">
-        Voltar ao início
-      </Link>
-    </div>
-  );
-}
-export function Legal() {
-  const [params] = useSearchParams();
-  const type = params.get("tipo");
-  const title =
-    type === "privacidade"
-      ? "Privacidade"
-      : type === "entrega"
-        ? "Entrega e retirada"
-        : "Termos de uso";
-  return (
-    <div className="container page legal-page">
-      <span className="eyebrow">Informações provisórias</span>
-      <h1>{title}</h1>
-      <div className="notice">
-        <p>
-          Esta página descreve o funcionamento do protótipo e não substitui a
-          política oficial da loja.
-        </p>
-      </div>
-      {type === "privacidade" ? (
-        <>
-          <h2>Dados nesta demonstração</h2>
-          <p>
-            O carrinho é salvo no armazenamento local deste navegador. A tela
-            inicial usa sessionStorage para aparecer uma vez por sessão. Os
-            formulários de login e cadastro são demonstrativos: os dados
-            digitados não são enviados nem salvos, e o campo de senha fica
-            desativado. Use apenas dados fictícios. Não há autenticação,
-            rastreamento analítico ou processamento de pagamentos.
-          </p>
-          <p>
-            As imagens e a fonte estão hospedadas junto ao projeto. Links de
-            WhatsApp e Instagram abrem serviços externos somente quando
-            acionados. Você pode apagar o carrinho removendo os itens ou
-            limpando os dados do site no navegador.
-          </p>
-          <p>
-            A política definitiva e os responsáveis pelo tratamento de dados
-            dependem de validação antes do lançamento.
-          </p>
-        </>
-      ) : type === "entrega" ? (
-        <>
-          <h2>Condições a definir</h2>
-          <p>
-            É possível experimentar entrega e retirada no checkout. Área
-            atendida, valor mínimo, limites de peso, frete, prazos e endereço de
-            retirada não estão configurados.
-          </p>
-          <p>
-            As referências de R$ 100 e 10 kg mencionadas no planejamento não são
-            regras comerciais válidas nesta versão.
-          </p>
-        </>
-      ) : (
-        <>
-          <h2>Uso demonstrativo</h2>
-          <p>
-            Produtos, preços, imagens e serviços são ilustrativos. O site não
-            aceita pedidos, pagamentos ou reservas reais. A seleção de datas não
-            bloqueia disponibilidade.
-          </p>
-          <p>
-            Trocas, devoluções, cancelamentos e condições de compra serão
-            definidos com a loja antes da publicação oficial.
-          </p>
-        </>
-      )}
       <Link className="text-link" to="/">
         Voltar ao início
       </Link>

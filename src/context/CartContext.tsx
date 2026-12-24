@@ -12,6 +12,7 @@ import {
 
 interface CartContextValue {
   items: CartItem[];
+  clearCart: () => boolean;
   count: number;
   subtotal: number;
   add: (id: string, quantity?: number) => void;
@@ -131,6 +132,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
         : `${p.name} adicionado ao carrinho.`,
     );
   }
+  function clearCart() {
+    try {
+      localStorage.removeItem(CART_KEY);
+    } catch {
+      return false;
+    }
+    persisted.current = "[]";
+    setItems([]);
+    setToast("");
+    setUndoItem(null);
+    setAdjustment("");
+    setStorageFailed(false);
+    return true;
+  }
   function remove(id: string) {
     const item = items.find((i) => i.productId === id);
     setItems((old) => old.filter((i) => i.productId !== id));
@@ -167,6 +182,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         items,
         count,
+        clearCart,
         subtotal,
         add,
         setQuantity,

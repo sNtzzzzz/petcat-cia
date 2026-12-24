@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { IconSwitch } from "../components/IconSwitch";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useTheme } from "../context/ThemeContext";
+import { imageKind } from "../services/bundledImages";
 import { CatalogImage } from "../components/ProductImage";
 import { Link } from "react-router-dom";
 import { categoryConfig, speciesConfig } from "../config/catalog";
@@ -202,14 +203,7 @@ export function AdminDemo() {
       return;
     }
     const imageUrl = form.imageSrc.trim();
-    if (
-      !imageUrl ||
-      !(
-        imageUrl.startsWith(import.meta.env.BASE_URL + "images/") ||
-        (/^https:\/\//i.test(imageUrl) && URL.canParse(imageUrl)) ||
-        /^data:image\/(png|jpeg|webp);base64,/i.test(imageUrl)
-      )
-    ) {
+    if (!imageKind(imageUrl)) {
       setNotice(
         "Imagem inválida. Use uma URL HTTPS ou escolha um arquivo de imagem.",
       );
@@ -283,6 +277,10 @@ export function AdminDemo() {
     };
     reader.onload = async () => {
       const src = String(reader.result);
+      if (!imageKind(src)) {
+        fail();
+        return;
+      }
       const img = new Image();
       img.src = src;
       try {
@@ -292,6 +290,10 @@ export function AdminDemo() {
         return;
       }
       if (uploadVersion.current !== version) return;
+      if (img.naturalWidth * img.naturalHeight > 16000000) {
+        fail();
+        return;
+      }
       setForm((s) => ({ ...s, imageSrc: src }));
       setLoading(false);
       setNotice("");
@@ -638,10 +640,22 @@ export function AdminDemo() {
                   disabled={loading}
                   value={form.imageSrc.startsWith("data:") ? "" : form.imageSrc}
                   onChange={(e) =>
-                    setForm((s) => ({ ...s, imageSrc: e.target.value }))
+                    setForm((s) => ({
+                      ...s,
+                      imageSrc: /^data:/i.test(e.target.value.trim())
+                        ? ""
+                        : e.target.value,
+                    }))
                   }
                 />
               </label>
+              <p className="wide">
+                Use fotos autorizadas, sem dados pessoais ou localização. URLs
+                externas podem revelar seu IP e ficam bloqueadas até você
+                permitir em{" "}
+                <Link to="/legal?tipo=cookies">Cookies e preferências</Link>.
+                Salve antes de sair.
+              </p>
               <label className="wide">
                 Enviar imagem de até 500 KB
                 <input
@@ -651,11 +665,7 @@ export function AdminDemo() {
                   onChange={(e) => void upload(e.target.files?.[0])}
                 />
               </label>
-              {(form.imageSrc.startsWith(
-                import.meta.env.BASE_URL + "images/",
-              ) ||
-                form.imageSrc.startsWith("data:image/") ||
-                /^https:\/\//i.test(form.imageSrc)) && (
+              {imageKind(form.imageSrc) && (
                 <div className="admin-image-preview wide">
                   <CatalogImage
                     image={

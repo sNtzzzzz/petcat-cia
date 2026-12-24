@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { Product, ProductImageData } from "../types";
-import { bundledImageSource } from "../services/bundledImages";
+import { useTheme } from "../context/ThemeContext";
+import { imageKind, bundledImageSource } from "../services/bundledImages";
 export function CatalogImage({
   image,
   label,
@@ -10,7 +11,11 @@ export function CatalogImage({
 }) {
   const clip = useId();
   const [failed, setFailed] = useState<string>();
-  if (failed === image.src)
+  const { remoteImages } = useTheme();
+  const kind = imageKind(image.src);
+  if (kind === "remote" && !remoteImages)
+    return <span className="muted">Imagem externa bloqueada</span>;
+  if (!kind || failed === image.src)
     return <span className="muted">Imagem indisponível</span>;
   if (!image.viewBox)
     return (

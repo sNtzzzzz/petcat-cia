@@ -22,7 +22,7 @@ export function Account() {
           <LockKeyhole aria-hidden="true" />
           <p>
             Demonstração. Não há autenticação, envio de dados ou armazenamento
-            de senhas. Use apenas dados fictícios.
+            de senhas. Os campos de exemplo são somente para leitura.
           </p>
         </div>
       </div>
@@ -64,10 +64,10 @@ export function Account() {
               <label htmlFor="demo-name">Nome fictício</label>
               <input
                 id="demo-name"
-                name="demo-name"
+                readOnly
+                value="Visitante"
                 autoComplete="off"
                 placeholder="Ex.: Visitante…"
-                required
                 maxLength={80}
               />
             </div>
@@ -76,12 +76,12 @@ export function Account() {
             <label htmlFor="demo-email">E-mail fictício</label>
             <input
               id="demo-email"
-              name="demo-email"
+              readOnly
+              value="visitante@example.invalid"
               type="email"
               autoComplete="off"
               spellCheck={false}
               placeholder="Ex.: visitante@example.com…"
-              required
               maxLength={120}
             />
           </div>

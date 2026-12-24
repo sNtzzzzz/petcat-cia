@@ -1,0 +1,85 @@
+.policies {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 3fr);
+  gap: clamp(28px, 6vw, 96px);
+  align-items: start;
+  max-width: 1120px;
+}
+.policies nav {
+  display: grid;
+}
+.policies nav a,
+.privacy-controls button {
+  color: var(--ink);
+  padding: 12px 14px;
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.policies nav a:hover,
+.privacy-controls button:hover {
+  background: var(--soft);
+  text-decoration: underline;
+}
+.policies nav a[aria-current],
+.privacy-controls button[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.policies article {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+.policies article a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--action);
+}
+.policies h1 {
+  margin: 12px 0 24px;
+  font-size: clamp(34px, 4.3vw, 60px);
+}
+.policies h2 {
+  margin: 32px 0 10px;
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.22;
+}
+.policies p {
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+.policies .draft {
+  border-left: 3px solid var(--action);
+  padding: 8px 16px;
+  color: var(--muted);
+}
+.privacy-controls > div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.privacy-controls button {
+  background: var(--paper);
+  border: 1px solid var(--control-border);
+}
+.privacy-controls [role="status"] {
+  margin-top: 14px;
+  color: var(--success);
+}
+@media (max-width: 760px) {
+  .policies {
+    grid-template-columns: 100%;
+  }
+  .policies nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .policies nav a {
+    padding: 10px 6px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+}

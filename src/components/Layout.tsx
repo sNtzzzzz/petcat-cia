@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { storeConfig } from "../config/store";
-import { contact } from "../config/contact";
+import { LegalLinks } from "./LegalLinks";
 import { Brand } from "./Brand";
 import { SpeciesNav } from "./SpeciesNav";
 import { LoadingScreen } from "./LoadingScreen";
@@ -100,17 +100,12 @@ export function Layout() {
               <Link to="/conta?modo=cadastrar">Cadastre-se</Link>
             </div>
           </div>
-          <a
-            className="header-contact"
-            href={contact.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="header-contact" to="/legal?tipo=ajuda">
             <MessageCircle size={23} aria-hidden="true" />
             <span>
-              Fale com a loja<strong>WhatsApp provisório</strong>
+              Atendimento<strong>Dúvidas frequentes</strong>
             </span>
-          </a>
+          </Link>
           <Link className="cart-link" to="/carrinho">
             <ShoppingBag size={25} aria-hidden="true" />
             <span className="cart-label" aria-hidden="true">
@@ -190,24 +185,10 @@ export function Layout() {
             <Link to="/servicos">Serviços demonstrativos</Link>
             <Link to="/conta">Login e cadastro</Link>
             <Link to="/contato">Contato e localização</Link>
-            <Link to="/legal?tipo=entrega">Entrega e retirada</Link>
           </div>
           <div>
-            <h2>Uma conversa de perto</h2>
-            <a
-              href={contact.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {contact.phoneDisplay}
-            </a>
-            <a
-              href={contact.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {contact.instagram}
-            </a>
+            <h2>Ajuda e políticas</h2>
+            <LegalLinks />
             <p>
               Produtos, marcas, preços e serviços ilustrativos. Sem pedidos,
               pagamentos ou reservas reais.
@@ -218,10 +199,7 @@ export function Layout() {
           <span>
             © {new Date().getFullYear()} {storeConfig.name}
           </span>
-          <div>
-            <Link to="/legal?tipo=privacidade">Privacidade</Link>
-            <Link to="/legal?tipo=termos">Termos de uso</Link>
-          </div>
+
           <span>
             Desenvolvido por <strong>SANTS</strong> Web Development
           </span>

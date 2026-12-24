@@ -6,6 +6,9 @@ const KEY = "petcat.theme";
 const ThemeContext = createContext<{
   dark: boolean;
   toggle: () => void;
+  resetPreferences: () => boolean;
+  remoteImages: boolean;
+  setRemoteImages: (enabled: boolean) => void;
 } | null>(null);
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
@@ -17,13 +20,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() =>
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   );
+  const [remoteImages, setRemoteImages] = useState(false);
+  function resetPreferences() {
+    setRemoteImages(false);
+    setTheme("light");
+    try {
+      localStorage.removeItem("petcat.admin-theme");
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem("pet-cat-cia:intro:v2");
+      return true;
+    } catch {
+      return false;
+    }
+  }
   useLayoutEffect(() => {
     applyTheme(theme);
-    try {
-      localStorage.setItem(KEY, theme);
-    } catch {
-      /* Continue in memory if storage is disabled. */
-    }
   }, [theme]);
   useLayoutEffect(() => {
     const sync = (event: StorageEvent) => {
@@ -37,8 +48,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <ThemeContext.Provider
       value={{
         dark: theme === "dark",
-        toggle: () =>
-          setTheme((current) => (current === "dark" ? "light" : "dark")),
+        remoteImages,
+        setRemoteImages,
+        resetPreferences,
+        toggle: () => {
+          const next = theme === "dark" ? "light" : "dark";
+          setTheme(next);
+          try {
+            localStorage.setItem(KEY, next);
+          } catch {
+            /* Use in-memory theme. */
+          }
+        },
       }}
     >
       {children}
